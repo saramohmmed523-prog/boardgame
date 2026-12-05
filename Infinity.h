@@ -26,11 +26,7 @@ class InfinityBoard : public bgf::Board<char> {
 
 
 };
-// class InfinityAIPlayer : public bgf::Player<char> {
-//     private :
-        
-
-// };
+// class InfinityAIPlayer : public bgf::Player<char> {};
 
 class InfinityConsoleUI : public bgf::ConsoleUI<char> {
     public:
