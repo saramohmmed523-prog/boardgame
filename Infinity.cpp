@@ -55,3 +55,7 @@ bool InfinityBoard::is_draw(const bgf::Player<char>& player) const{return false;
 //undo move
 //clone
 // get_valid_moves
+
+InfinityConsoleUI::InfinityConsoleUI()
+    : bgf::ConsoleUI<char>(3) {
+}
