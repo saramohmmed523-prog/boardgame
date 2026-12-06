@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 #include <deque>
 #include <utility>
@@ -38,6 +39,7 @@ class InfinityMinimaxPlayer : public bgf::Player<char> {
     private :
         char opponent_symbol() const;
         int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+        int evaluate(const bgf::Board<char>& sim_board) const;
 
     public:
         InfinityMinimaxPlayer(std::string name, char symbol);

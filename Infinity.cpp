@@ -1,6 +1,8 @@
 #include "Infinity.h"
 #include <algorithm>
 #include <iostream>
+#include <limits>
+#include <utility>
 
 
 InfinityBoard::InfinityBoard(): bgf::Board<char>(3, 3, BLANK) {}
@@ -13,6 +15,8 @@ bool InfinityBoard ::update_board(const bgf::Move<char>& move) {
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
         return false;
     }
+
+    undo_history.push_back({ board, move_history, n_moves });
 
     if (move_history.size() == 6){
         auto old_move = move_history.front();
@@ -42,11 +46,17 @@ bool InfinityBoard::is_win(const bgf::Player<char>& player) const {
         }
     }
     
-    for (int i = 0; i < 3;i++){
-        if ((board[i][i] == c && board[i][i] == c && board[i][i] == c)){
-            return true;
-        }
+    if (board[0][0] == c &&
+        board[1][1] == c &&
+        board[2][2] == c) {
+        return true;
     }
+
+    if (board[0][2] == c &&
+        board[1][1] == c &&
+        board[2][0] == c) {
+        return true;
+}
     return false;
 }
 
@@ -90,6 +100,152 @@ std::vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+//Minimax Player
+InfinityMinimaxPlayer::InfinityMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+char InfinityMinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+int InfinityMinimaxPlayer::evaluate(const bgf::Board<char>& sim_board) const {
+
+    char opponent = opponent_symbol();
+
+    int score = 0;
+
+    int lines[8][3][2] = {
+        {{0,0}, {0,1}, {0,2}},
+        {{1,0}, {1,1}, {1,2}},
+        {{2,0}, {2,1}, {2,2}},
+
+        {{0,0}, {1,0}, {2,0}},
+        {{0,1}, {1,1}, {2,1}},
+        {{0,2}, {1,2}, {2,2}},
+
+        {{0,0}, {1,1}, {2,2}},
+        {{0,2}, {1,1}, {2,0}}
+    };
+
+    for (int i = 0; i < 8; i++) {
+
+        int my_count = 0;
+        int opponent_count = 0;
+        int empty_count = 0;
+
+        for (int j = 0; j < 3; j++) {
+
+            char cell = sim_board.get_cell(
+                lines[i][j][0],
+                lines[i][j][1]
+            );
+
+            if (cell == symbol)
+                my_count++;
+
+            else if (cell == opponent)
+                opponent_count++;
+
+            else
+                empty_count++;
+        }
+
+        if (opponent_count == 0) {
+            if (my_count == 2 && empty_count == 1)
+                score += 10;
+
+            else if (my_count == 1 && empty_count == 2)
+                score += 1;
+        }
+
+        if (my_count == 0) {
+            if (opponent_count == 2 && empty_count == 1)
+                score -= 10;
+
+            else if (opponent_count == 1 && empty_count == 2)
+                score -= 1;
+        }
+    }
+
+    return score;
+}
+
+int InfinityMinimaxPlayer::minimax(bgf::Board<char>& sim_board,int depth,bool is_maximizing) const {
+
+    const int MAX_DEPTH = 6;
+
+    bgf::Player<char> self_probe(this->name,this->symbol,bgf::PlayerType::AI);
+
+    bgf::Player<char> opp_probe("Opponent",opponent_symbol(),bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 100 - depth;
+
+    if (sim_board.is_win(opp_probe)) return depth - 100;
+
+    if (depth >= MAX_DEPTH) return evaluate(sim_board);
+
+    if (is_maximizing) {
+
+        int best_score = std::numeric_limits<int>::min();
+
+        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
+            sim_board.update_board(move);
+            int score = minimax(sim_board,depth + 1,false);
+            best_score = std::max(best_score, score);
+
+            sim_board.undo_move(move);
+        }
+
+        return best_score;
+    }
+
+    else {
+
+        int best_score = std::numeric_limits<int>::max();
+
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+            sim_board.update_board(move);
+            int score = minimax(sim_board,depth + 1,true);
+            best_score = std::min(best_score, score);
+
+            sim_board.undo_move(move);
+        }
+
+        return best_score;
+    }
+}
+
+    std::optional<bgf::Move<char>> InfinityMinimaxPlayer::choose_move() {
+
+    const bgf::Board<char>* board = this->get_board_ptr();
+
+    if (!board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
+
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 0, false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
 
 
 InfinityConsoleUI::InfinityConsoleUI()
