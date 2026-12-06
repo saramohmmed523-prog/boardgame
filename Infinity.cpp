@@ -52,7 +52,25 @@ bool InfinityBoard::is_win(const bgf::Player<char>& player) const {
 
 bool InfinityBoard::is_draw(const bgf::Player<char>& player) const{return false;}
 
+//undo moves
+bool InfinityBoard::undo_move(const bgf::Move<char>& move) {
+    int x = move.get_x();
+    int y = move.get_y();
 
+    if (!in_bounds(x, y) || board[x][y] != move.get_symbol()) {
+        return false;
+    }
+
+    BoardState previous_state = undo_history.back();
+
+    board = previous_state.board;
+    move_history = previous_state.move_history;
+    n_moves = previous_state.n_moves;
+
+    undo_history.pop_back();
+
+    return true;
+}
 
 std::unique_ptr<bgf::Board<char>> InfinityBoard::clone() const {
     return std::make_unique<InfinityBoard>(*this);

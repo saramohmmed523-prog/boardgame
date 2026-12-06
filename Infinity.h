@@ -13,6 +13,14 @@ class InfinityBoard : public bgf::Board<char> {
         static constexpr char BLANK = ' ';
         std::deque<std::pair<int, int>> move_history;
 
+        struct BoardState {
+        std::vector<std::vector<char>> board;
+        std::deque<std::pair<int, int>> move_history;
+        int n_moves;
+        };
+        
+        std::deque<BoardState> undo_history;
+
     public:
         InfinityBoard();
 
