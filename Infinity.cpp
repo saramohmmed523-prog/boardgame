@@ -52,35 +52,53 @@ bool InfinityBoard::is_win(const bgf::Player<char>& player) const {
 
 bool InfinityBoard::is_draw(const bgf::Player<char>& player) const{return false;}
 
-//undo move
-//clone
-// get_valid_moves
+
+
+std::unique_ptr<bgf::Board<char>> InfinityBoard::clone() const {
+    return std::make_unique<InfinityBoard>(*this);
+}
+
+std::vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
+    std::vector<bgf::Move<char>> moves;
+    moves.reserve(9 - move_history.size());
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
+            if (board[i][j] == BLANK) {
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+    return moves;
+}
+
+
 
 InfinityConsoleUI::InfinityConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
 
-// std::array<std::shared_ptr<bgf::Player<char>>, 2> InfinityConsoleUI::setup_players() {
-//     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
-//         std::string name = prompt_player_name(label);
-//         bgf::PlayerType type = prompt_player_type(label);
+std::array<std::shared_ptr<bgf::Player<char>>, 2> InfinityConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-//         switch (type) {
-//         case bgf::PlayerType::RANDOM:
-//             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-//         case bgf::PlayerType::AI:
-//             return std::make_shared<InfinityAIPlayer>(name, symbol);
-//         case bgf::PlayerType::HUMAN:
-//         default:
-//             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
-//         }
-//         };
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<InfinityMinimaxPlayer>(name, symbol);
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        }
+        };
 
-//     return {
-//         create_player("Player X", 'X'),
-//         create_player("Player O", 'O')
-//     };
-// }
+    return {
+        create_player("Player X", 'X'),
+        create_player("Player O", 'O')
+    };
+}
 
 std::optional<bgf::Move<char>> InfinityConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;

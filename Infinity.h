@@ -26,7 +26,16 @@ class InfinityBoard : public bgf::Board<char> {
 
 
 };
-// class InfinityAIPlayer : public bgf::Player<char> {};
+class InfinityMinimaxPlayer : public bgf::Player<char> {
+    private :
+        char opponent_symbol() const;
+        int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+
+    public:
+        InfinityMinimaxPlayer(std::string name, char symbol);
+
+        std::optional<bgf::Move<char>> choose_move() override;
+};
 
 class InfinityConsoleUI : public bgf::ConsoleUI<char> {
     public:
