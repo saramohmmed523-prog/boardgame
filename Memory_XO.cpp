@@ -53,6 +53,20 @@ bool  MemoryBoard ::is_win(const bgf::Player<char>& player) const {
 bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
+std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
+    std::vector<bgf::Move<char>> moves;
+    moves.reserve(9 - n_moves);
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
+            if (board[i][j] == ' ') {
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+    return moves;
+}
+
  MemoryConsoleUI:: MemoryConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
