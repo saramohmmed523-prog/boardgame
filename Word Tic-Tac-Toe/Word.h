@@ -31,7 +31,6 @@ public:
 
 class WordMinimaxPlayer : public bgf::Player<char> {
 private:
-    char opponent_symbol() const;
     int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
 
 public:
