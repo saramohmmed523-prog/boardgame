@@ -138,3 +138,90 @@ std::vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+WordMinimaxPlayer::WordMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI){
+}
+
+int WordMinimaxPlayer::minimax(
+    bgf::Board<char>& sim_board,int depth, bool is_maximizing) const
+{
+    bgf::Player<char> self_probe(
+        this->name, this->symbol, bgf::PlayerType::AI
+    );
+
+    if (sim_board.is_win(self_probe))
+    {
+        return is_maximizing ? depth - 10 : 10 - depth;
+    }
+
+    if (sim_board.is_draw(self_probe))
+        return 0;
+
+    if (depth == 2)
+        return 0;
+
+    if (is_maximizing)
+    {
+        int best_score = std::numeric_limits<int>::min();
+
+        for (const auto& move : sim_board.get_valid_moves(this->symbol))
+        {
+            if (!sim_board.update_board(move))
+                continue;
+
+            int score = minimax(sim_board, depth + 1, false);
+
+            sim_board.undo_move(move);
+
+            best_score = std::max(best_score, score);
+        }
+
+        return best_score;
+    }
+    else
+    {
+        int best_score = std::numeric_limits<int>::max();
+
+        for (const auto& move : sim_board.get_valid_moves(this->symbol))
+        {
+            if (!sim_board.update_board(move))
+                continue;
+
+            int score = minimax(sim_board, depth + 1, true);
+
+            sim_board.undo_move(move);
+
+            best_score = std::min(best_score, score);
+        }
+
+        return best_score;
+    }
+}
+
+std::optional<bgf::Move<char>> WordMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 0, false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
+
