@@ -1,17 +1,13 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
-#include "Infinity.h"      // ملف سارة (تأكدي إنه بنفس الاسم ده في الفولدر)
-#include "Numerical_XO.h"  // ملف تقى (تأكدي إنه بنفس الاسم ده في الفولدر)
+#include "Infinity.h"      
+#include "Numerical_XO.h"  
 #include <iostream>
 #include <limits>
 #include <memory>
+#include "TicTacToe4x4.h"
+#include "Pyramid_XO.h"
 
-// هنا هنعمل include لباقي ملفات ألعاب التيم لما تخلص
-// #include "Memory_Game.h"
-
-// ================= دوال تشغيل الألعاب =================
-
-// مثال X-O الجاهز من الفريموورك
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
@@ -21,7 +17,6 @@ void play_xo() {
     game.run();
 }
 
-// 9. لعبة تقى (Numerical Tic-Tac-Toe) - جاهزة!
 void play_numerical_xo() {
     auto ui = std::make_shared<NumericalXOConsoleUI>();
     auto board = std::make_shared<NumericalXOBoard>();
@@ -31,7 +26,6 @@ void play_numerical_xo() {
     game.run();
 }
 
-// 11. لعبة سارة (Infinity Tic-Tac-Toe) - جاهزة!
 void play_infinity_xo() {
     auto ui = std::make_shared<InfinityConsoleUI>();
     auto board = std::make_shared<InfinityBoard>();
@@ -41,7 +35,7 @@ void play_infinity_xo() {
     game.run();
 }
 
-// ================= باقي الألعاب (Coming Soon) =================
+
 
 void play_sus() {
     std::cout << "\nSUS Game is coming soon...\n";
@@ -67,12 +61,22 @@ void play_diamond_xo() {
     std::cout << "\nDiamond Tic-Tac-Toe is coming soon...\n";
 }
 
-void play_4x4_xo() {
-    std::cout << "\n4x4 Tic-Tac-Toe is coming soon...\n";
+void play_4x4() {
+    auto ui = std::make_shared<ConsoleUI4x4>();
+    auto board = std::make_shared<Board4x4>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
-void play_pyramid_xo() {
-    std::cout << "\nPyramid Tic-Tac-Toe is coming soon...\n";
+void play_pyramid() {
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 void play_obstacles_xo() {
@@ -87,7 +91,6 @@ void play_memory_xo() {
     std::cout << "\nMemory Tic-Tac-Toe is coming soon...\n";
 }
 
-// ================= القائمة الرئيسية =================
 
 int main() {
     while (true) {
