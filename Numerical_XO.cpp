@@ -193,18 +193,3 @@ NumericalXOConsoleUI::get_human_move(
 
     return bgf::Move<int>(x, y, number);
 }
-
-
-// ==================== Play Numerical XO ====================
-
-void play_numerical_xo() {
-
-    auto ui = std::make_shared<NumericalXOConsoleUI>();
-    auto board = std::make_shared<NumericalXOBoard>();
-
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<int> game(board, players, ui);
-
-    game.run();
-}
