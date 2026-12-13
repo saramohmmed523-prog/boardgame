@@ -8,4 +8,8 @@ add_executable(untitled6
         XO_Game.cpp
         Numerical_XO.cpp
         Numerical_XO.h
+        SUS.h
+        SUS.cpp
+        FourInRow.h
+        FourInRow.cpp
 )
