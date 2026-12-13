@@ -8,8 +8,14 @@ add_executable(untitled6
         XO_Game.cpp
         Numerical_XO.cpp
         Numerical_XO.h
+        Infinity.cpp
+        Infinity.h
         SUS.h
         SUS.cpp
         FourInRow.h
         FourInRow.cpp
+        TicTacToe4x4.h
+        TicTacToe4x4.cpp
+        Pyramid_XO.h
+        Pyramid_XO.cpp
 )
