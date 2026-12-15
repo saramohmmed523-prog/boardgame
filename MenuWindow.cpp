@@ -134,7 +134,7 @@ static RectF RestartBtnRect() { return RectF(882.f, 36.f, 130.f, 46.f); }
 static RectF ArenaBoardRect() { return RectF(230.f, 175.f, 600.f, 520.f); }
 
 static RectF CellRect(int r, int c) {
-    float cell = (gRows >= 5 || gCols >= 6) ? 74.f : 112.f;
+   float cell = (gRows >= 7) ? 58.f : ((gRows >= 5 || gCols >= 6) ? 74.f : 112.f);
     float gap = 12.f;
     float bw = gCols * cell + (gCols - 1) * gap;
     float bh = gRows * cell + (gRows - 1) * gap;
@@ -705,7 +705,7 @@ static void InitSelectedGame(HWND hwnd) {
         gCharEngine = std::make_unique<bgf::GameEngine<char>>(std::make_shared<MisereBoard>(), std::array{p1, p2}, nullptr);
         break;
     case 6: // Diamond
-        gRows = 5; gCols = 5;
+        gRows = 7; gCols = 7;
         gCharEngine = std::make_unique<bgf::GameEngine<char>>(std::make_shared<DiamondBoard>(), std::array{p1, p2}, nullptr);
         break;
     case 7: // 4x4
@@ -810,7 +810,7 @@ static void RenderArena(Graphics& g) {
             if (!isNum) {
                 char ch = cMat[r][c];
                 if (gActiveGame == 8 && ch == '#') continue; // Pyramid
-                if (gActiveGame == 6 && (abs(r - 2) + abs(c - 2) > 2)) continue; // Diamond
+                if (gActiveGame == 6 && (abs(r - 3) + abs(c - 3) > 3)) continue; // Diamond
             }
 
             RectF cr = CellRect(r, c);
