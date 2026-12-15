@@ -7,14 +7,14 @@
 #include <utility>
 
 DiamondBoard::DiamondBoard()
-    : bgf::Board<char>(5, 5, ' ') {
+    : bgf::Board<char>(7, 7, ' ') {
 }
 bool DiamondBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     char sym = move.get_symbol();
 
-    if ( !in_bounds(x, y) ||  abs(x-2) + abs(y-2) > 2 || board[x][y] != ' ' )  {
+    if ( !in_bounds(x, y) ||  abs(x-3) + abs(y-3) > 3 || board[x][y] != ' ' )  {
         return false;
     }
 
@@ -26,7 +26,7 @@ bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
 
-    if ( !in_bounds(x, y) ||  abs(x-2) + abs(y-2) > 2 || board[x][y] == ' ') {
+    if ( !in_bounds(x, y) ||  abs(x-3) + abs(y-3) > 3 || board[x][y] == ' ') {
         return false;
     }
 
@@ -41,15 +41,15 @@ unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
 bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
     auto inside = [&](int r, int c) {
-        return in_bounds(r, c) && abs(r - 2) + abs(c - 2) <= 2;
+        return in_bounds(r, c) && abs(r - 3) + abs(c - 3) <= 3;
     };
 
     int dr[4] = {0, 1, 1, 1};
     int dc[4] = {1, 0, 1, -1};
     int maxLen[4] = {0, 0, 0, 0};  
     for (int d = 0; d < 4; ++d)
-        for (int r = 0; r < 5; ++r)
-            for (int c = 0; c < 5; ++c) {
+        for (int r = 0; r < 7; ++r)
+            for (int c = 0; c < 7; ++c) {
                 if (!inside(r, c) || board[r][c] != s) continue;
                 if (inside(r - dr[d], c - dc[d]) && board[r - dr[d]][c - dc[d]] == s) continue;
 
@@ -66,10 +66,10 @@ bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 vector<vector<char>> DiamondBoard::get_display_matrix() const {
-    vector<vector<char>> display(5, vector<char>(5, '#')) ;
-    for(int r=0; r <5 ; ++r){
-        for(int c = 0; c < 5 ; ++c ){
-            if(abs(r-2) + abs(c-2) <= 2){
+    vector<vector<char>> display(7, vector<char>(7, '#')) ;
+    for(int r=0; r <7 ; ++r){
+        for(int c = 0; c < 7 ; ++c ){
+            if(abs(r-3) + abs(c-3) <= 3){
                 display[r][c] = board[r][c];
             }
          
@@ -83,16 +83,16 @@ vector<vector<char>> DiamondBoard::get_display_matrix() const {
                       
 
 bool DiamondBoard::is_draw(const bgf::Player<char>& player) const {
-    return (n_moves == 13) && !is_win(player);
+    return (n_moves == 25) && !is_win(player);
 }
 
 vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
-    moves.reserve(13 - n_moves);
+    moves.reserve(25 - n_moves);
 
-    for (int r = 0; r < 5; ++r) {
-        for (int c = 0; c < 5; ++c) {
-            if ( abs(r-2) + abs(c-2) <= 2 && board[r][c] == ' ') {
+    for (int r = 0; r < 7; ++r) {
+        for (int c = 0; c < 7; ++c) {
+            if ( abs(r-3) + abs(c-3) <= 3 && board[r][c] == ' ') {
                 moves.emplace_back(r, c, symbol);
             }
         }
@@ -197,12 +197,12 @@ array<shared_ptr<bgf::Player<char>>, 2>  DiamondConsoleUI::setup_players() {
 optional<bgf::Move<char>> DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     cout << "\n" << player.get_name() << " (" << player.get_symbol()
-        << "), enter row and col 0 to 4 (inside diamond): ";
+        << "), enter row and col 0 to 6 (inside diamond): ";
 
-    while (!(cin >> x >> y) || x < 0 || x > 4|| y < 0 || y > 4) {
+    while (!(cin >> x >> y) || x < 0 || x > 6|| y < 0 || y > 6) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input. Please enter two numbers between 0 and 4: ";
+        cout << "Invalid input. Please enter two numbers between 0 and 6: ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
